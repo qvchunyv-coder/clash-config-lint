@@ -1,0 +1,31 @@
+# Example config with consistent references. All servers are fake.
+mixed-port: 7890
+allow-lan: false
+mode: rule
+
+proxies:
+  - name: Node A
+    type: ss
+    server: a.example.com
+    port: 8388
+    cipher: aes-128-gcm
+    password: "example-password"
+  - {name: Node B, type: trojan, server: b.example.com, port: 443, password: "example-password"}
+
+proxy-groups:
+  - name: Proxy
+    type: select
+    proxies: [Auto, Node A, Node B, DIRECT]
+  - name: Auto
+    type: url-test
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    proxies:
+      - Node A
+      - Node B
+
+rules:
+  - DOMAIN-SUFFIX,example.org,Proxy
+  - DOMAIN-KEYWORD,video,Auto
+  - GEOIP,CN,DIRECT
+  - MATCH,Proxy
