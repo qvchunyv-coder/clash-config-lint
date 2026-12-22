@@ -1,0 +1,31 @@
+# Deliberately broken example: every problem here should be reported.
+mixed-port: 7890
+mode: rule
+
+proxies:
+  - name: Node A
+    type: ss
+    server: a.example.com
+    port: 8388
+  - name: Node A
+    type: ss
+    server: b.example.com
+    port: 99999
+  - name: Node C
+    type: vmess
+    server: c.example.com
+
+proxy-groups:
+  - name: Proxy
+    type: select
+    proxies: [Node A, Ghost Node]
+  - name: Proxy
+    type: select
+    proxies:
+      - Node C
+
+rules:
+  - DOMAIN-SUFFIX,example.org,Proxy
+  - DOMAIN-SUFFIX,video.example,MissingGroup
+  - MATCH,Proxy
+  - GEOIP,CN,DIRECT
